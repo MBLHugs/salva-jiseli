@@ -1,0 +1,1936 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF8F5" />
+    <meta
+      name="description"
+      content="Seu assistente de História para dias de preguiça ✨ Gere referências ABNT, citações diretas e organize sua bibliografia sem esforço."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Salva Jiseli" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Salva Jiseli" />
+    <meta property="og:title" content="Salva Jiseli 🌸" />
+    <meta
+      property="og:description"
+      content="Seu assistente de História para dias de preguiça ✨ Gere referências ABNT, citações diretas e organize sua bibliografia sem esforço."
+    />
+    <meta property="og:image" content="./public/og-image.png" />
+    <title>Salva Jiseli — Assistente de História</title>
+    <link rel="manifest" href="./public/manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cpath d='M24 6C20 13 18 20 24 28C30 20 28 13 24 6Z' fill='%23FDF6F7' stroke='%23D48C94' stroke-width='2'/%3E%3Cpath d='M24 28C16 25 11 19 8 13C15 14 20 19 24 28Z' fill='%23FFFFFF' stroke='%23D48C94' stroke-width='2'/%3E%3Cpath d='M24 28C32 25 37 19 40 13C33 14 28 19 24 28Z' fill='%23FFFFFF' stroke='%23D48C94' stroke-width='2'/%3E%3Cpath d='M24 28V42' stroke='%233A5A40' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='19' r='1.8' fill='%23D9A05B'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+              serif: ['Lora', 'Georgia', 'serif'],
+            },
+            colors: {
+              cream: '#FAF8F5',
+              sage: '#DCE5DF',
+              leaf: '#3A5A40',
+              'leaf-dark': '#4A6B53',
+              lily: '#D48C94',
+              pollen: '#D9A05B',
+              charcoal: '#2B302C',
+            },
+            boxShadow: {
+              botanical: '0 4px 20px -4px rgba(58, 90, 64, 0.06)',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html,
+      body {
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        background-color: #FAF8F5;
+        color: #2B302C;
+        min-height: 100dvh;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade-up {
+        animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .pb-safe-nav {
+        padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      .bottom-nav-safe {
+        padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+          "lucide-react": "https://esm.sh/lucide-react@0.469.0?external=react",
+          "htm": "https://esm.sh/htm@3.1.1"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-[#FAF8F5] text-[#2B302C] antialiased selection:bg-[#D48C94]/25 selection:text-[#2B302C]">
+    <div id="root"></div>
+
+    <script type="module">
+      import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import htm from 'htm';
+      import {
+        Search,
+        Quote,
+        BookMarked,
+        Sparkles,
+        Copy,
+        Check,
+        Heart,
+        Flower2,
+        BookOpen,
+        RefreshCw,
+        SlidersHorizontal,
+        X,
+        AlertCircle,
+        Loader2,
+        Eraser,
+        Trash2,
+        ArrowDownAZ,
+        Smartphone,
+      } from 'lucide-react';
+
+      const html = htm.bind(React.createElement);
+
+      /* ===========================
+       * ABNT & TEXT UTILITIES
+       * =========================== */
+      const AGNOMES = new Set([
+        'FILHO',
+        'FILHA',
+        'NETO',
+        'NETA',
+        'SOBRINHO',
+        'SOBRINHA',
+        'JÚNIOR',
+        'JUNIOR',
+        'SEGUNDO',
+        'TERCEIRO',
+      ]);
+
+      const PARTICLES = new Set([
+        'de',
+        'da',
+        'do',
+        'dos',
+        'das',
+        'e',
+        'del',
+        'della',
+        'di',
+        'du',
+        'la',
+        'le',
+        'van',
+        'von',
+      ]);
+
+      function escapeHtml(str = '') {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toTitleCaseWord(word) {
+        if (!word) return '';
+        return word.charAt(0).toLocaleUpperCase('pt-BR') + word.slice(1).toLocaleLowerCase('pt-BR');
+      }
+
+      function toTitleCaseSurname(surname) {
+        return surname
+          .trim()
+          .split(/\s+/)
+          .map((part) => (PARTICLES.has(part.toLowerCase()) ? part.toLowerCase() : toTitleCaseWord(part)))
+          .join(' ');
+      }
+
+      function parseAuthorName(rawAuthor) {
+        const cleaned = String(rawAuthor || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) {
+          return { abnt: '', surnameUpper: 'AUTOR', surnameTitle: 'Autor' };
+        }
+
+        if (cleaned.includes(',')) {
+          const [rawSurname, ...rest] = cleaned.split(',');
+          const surname = rawSurname.trim();
+          const given = rest.join(',').trim();
+          const surnameUpper = surname.toLocaleUpperCase('pt-BR');
+          const surnameTitle = toTitleCaseSurname(surname);
+          return {
+            abnt: given ? `${surnameUpper}, ${given}` : surnameUpper,
+            surnameUpper,
+            surnameTitle,
+          };
+        }
+
+        const parts = cleaned.split(' ').filter(Boolean);
+        if (parts.length === 1) {
+          const surnameUpper = parts[0].toLocaleUpperCase('pt-BR');
+          return {
+            abnt: surnameUpper,
+            surnameUpper,
+            surnameTitle: toTitleCaseSurname(parts[0]),
+          };
+        }
+
+        const lastUpper = parts[parts.length - 1].toLocaleUpperCase('pt-BR');
+        let surnameTokens;
+        let givenTokens;
+
+        if (AGNOMES.has(lastUpper) && parts.length >= 3) {
+          surnameTokens = parts.slice(-2);
+          givenTokens = parts.slice(0, -2);
+        } else {
+          surnameTokens = [parts[parts.length - 1]];
+          givenTokens = parts.slice(0, -1);
+        }
+
+        const surname = surnameTokens.join(' ');
+        const given = givenTokens.join(' ');
+        const surnameUpper = surname.toLocaleUpperCase('pt-BR');
+        const surnameTitle = toTitleCaseSurname(surname);
+
+        return {
+          abnt: given ? `${surnameUpper}, ${given}` : surnameUpper,
+          surnameUpper,
+          surnameTitle,
+        };
+      }
+
+      function formatAuthorsABNT(authorsInput) {
+        const list = Array.isArray(authorsInput)
+          ? authorsInput.map((a) => String(a || '').trim()).filter(Boolean)
+          : String(authorsInput || '')
+              .split(/;|\s+e\s+(?=[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ])/g)
+              .map((a) => a.trim())
+              .filter(Boolean);
+
+        if (list.length === 0) {
+          return {
+            abnt: '',
+            citationSurnameTitle: 'Autor',
+            citationSurnameUpper: 'AUTOR',
+            sortKey: 'zzz',
+          };
+        }
+
+        const parsed = list.map(parseAuthorName);
+        let abnt = '';
+        let citationSurnameTitle = '';
+        let citationSurnameUpper = '';
+
+        if (parsed.length > 3) {
+          abnt = `${parsed[0].abnt} et al.`;
+          citationSurnameTitle = `${parsed[0].surnameTitle} et al.`;
+          citationSurnameUpper = `${parsed[0].surnameUpper} et al.`;
+        } else {
+          abnt = parsed.map((p) => p.abnt).join('; ');
+          if (parsed.length === 1) {
+            citationSurnameTitle = parsed[0].surnameTitle;
+            citationSurnameUpper = parsed[0].surnameUpper;
+          } else if (parsed.length === 2) {
+            citationSurnameTitle = `${parsed[0].surnameTitle} e ${parsed[1].surnameTitle}`;
+            citationSurnameUpper = `${parsed[0].surnameUpper}; ${parsed[1].surnameUpper}`;
+          } else {
+            citationSurnameTitle = `${parsed[0].surnameTitle}, ${parsed[1].surnameTitle} e ${parsed[2].surnameTitle}`;
+            citationSurnameUpper = parsed.map((p) => p.surnameUpper).join('; ');
+          }
+        }
+
+        return {
+          abnt,
+          citationSurnameTitle,
+          citationSurnameUpper,
+          sortKey: parsed[0].surnameUpper,
+        };
+      }
+
+      function splitTitleSubtitle(rawTitle = '', rawSubtitle = '') {
+        const title = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+        const subtitle = String(rawSubtitle || '').replace(/\s+/g, ' ').trim();
+
+        if (subtitle) {
+          return { mainTitle: title, subtitle };
+        }
+
+        const colonIdx = title.indexOf(':');
+        if (colonIdx > 0 && colonIdx < title.length - 1) {
+          return {
+            mainTitle: title.slice(0, colonIdx).trim(),
+            subtitle: title.slice(colonIdx + 1).trim(),
+          };
+        }
+
+        return { mainTitle: title || 'Título não informado', subtitle: '' };
+      }
+
+      function ensureTrailingDot(text) {
+        const trimmed = String(text || '').trim();
+        if (!trimmed) return '';
+        if (/[.!?]$/.test(trimmed)) return trimmed;
+        return `${trimmed}.`;
+      }
+
+      function formatABNTReference(book) {
+        const authorInfo = formatAuthorsABNT(book?.authors);
+        const { mainTitle, subtitle } = splitTitleSubtitle(book?.title, book?.subtitle);
+        const city = String(book?.city || '').trim() || '[S.l.]';
+        const publisher = String(book?.publisher || '').trim() || '[s.n.]';
+        const year = String(book?.year || '').trim() || '[s.d.]';
+
+        const authorSegment = authorInfo.abnt ? `${ensureTrailingDot(authorInfo.abnt)} ` : '';
+        const fullTitle = subtitle ? `${mainTitle}: ${subtitle}` : mainTitle;
+        const titleWithDot = ensureTrailingDot(fullTitle);
+        const publicationSegment = `${city}: ${publisher}, ${year}.`;
+
+        const plain = `${authorSegment}${titleWithDot} ${publicationSegment}`.trim();
+        const subtitleHtml = subtitle ? `: ${escapeHtml(subtitle)}` : '';
+        const titlePunctuation = /[.!?]$/.test(fullTitle) ? '' : '.';
+        const htmlOut = `<p style="font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.15; text-align: left; margin: 0 0 12pt 0; color: #000000;">${escapeHtml(
+          authorSegment
+        )}<strong>${escapeHtml(mainTitle)}</strong>${subtitleHtml}${titlePunctuation} ${escapeHtml(
+          publicationSegment
+        )}</p>`;
+
+        return {
+          plain,
+          html: htmlOut,
+          authorInfo,
+          parts: {
+            authorSegment,
+            mainTitle,
+            subtitle,
+            titlePunctuation,
+            publicationSegment,
+            city,
+            publisher,
+            year,
+          },
+        };
+      }
+
+      function buildIndirectCitations(book) {
+        const { citationSurnameTitle } = formatAuthorsABNT(book?.authors);
+        const year = String(book?.year || '').trim() || 's.d.';
+        return [
+          `Segundo ${citationSurnameTitle} (${year}), a análise histórica demonstra que a compreensão dos processos sociais exige atenção rigorosa às fontes e ao contexto de sua época.`,
+          `De acordo com ${citationSurnameTitle} (${year}), os desdobramentos históricos analisados na obra evidenciam transformações profundas nas estruturas culturais e políticas do período.`,
+          `Conforme argumenta ${citationSurnameTitle} (${year}), a interpretação historiográfica permite revisitar o passado a partir de novas problematizações e evidências documentais.`,
+        ];
+      }
+
+      function cleanExcerpt(rawText = '') {
+        return String(rawText || '')
+          .replace(/-\s*\r?\n\s*/g, '')
+          .replace(/\r?\n+/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+          .replace(/^[""“”'‘’]+|[""“”'‘’]+$/g, '')
+          .trim();
+      }
+
+      function formatDirectCitations({ excerpt, authorUpper, year, page }) {
+        const cleaned = cleanExcerpt(excerpt);
+        const cleanAuthor = String(authorUpper || '').trim().toLocaleUpperCase('pt-BR') || 'SOBRENOME';
+        const cleanYear = String(year || '').trim() || 's.d.';
+        const cleanPage = String(page || '').trim();
+        const pagePart = cleanPage ? `, p. ${cleanPage}` : '';
+        const refTag = `(${cleanAuthor}, ${cleanYear}${pagePart})`;
+        const isLongRecommended = cleaned.length > 210;
+
+        if (!cleaned) {
+          return {
+            cleaned: '',
+            refTag,
+            isLongRecommended: false,
+            shortPlain: '',
+            longPlain: '',
+            longHtml: '',
+          };
+        }
+
+        const trimmedNoTrailingDot = cleaned.replace(/\.+$/, '');
+        const shortPlain = `"${trimmedNoTrailingDot}" ${refTag}.`;
+
+        const longBody = /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+        const longPlain = `${longBody} ${refTag}`;
+        const longHtml = `<p style="margin-left: 4cm; margin-top: 12pt; margin-bottom: 12pt; font-family: 'Times New Roman', Times, serif; font-size: 10pt; line-height: 1.0; text-align: justify; color: #000000;">${escapeHtml(
+          longBody
+        )} ${escapeHtml(refTag)}</p>`;
+
+        return {
+          cleaned,
+          refTag,
+          isLongRecommended,
+          shortPlain,
+          longPlain,
+          longHtml,
+        };
+      }
+
+      function sortBooksABNT(books = []) {
+        return [...books].sort((a, b) => {
+          const keyA = formatAuthorsABNT(a?.authors).sortKey;
+          const keyB = formatAuthorsABNT(b?.authors).sortKey;
+          const cmp = keyA.localeCompare(keyB, 'pt-BR', { sensitivity: 'base' });
+          if (cmp !== 0) return cmp;
+          return String(a?.title || '').localeCompare(String(b?.title || ''), 'pt-BR', {
+            sensitivity: 'base',
+          });
+        });
+      }
+
+      /* ===========================
+       * BOOK APIs & CLASSICS
+       * =========================== */
+      const CLASSIC_HISTORY_BOOKS = [
+        {
+          id: 'classic-marc-bloch',
+          title: 'Apologia da História: ou o ofício de historiador',
+          subtitle: '',
+          authors: ['Marc Bloch'],
+          city: 'Rio de Janeiro',
+          publisher: 'Jorge Zahar',
+          year: '2001',
+          source: 'Clássico de História',
+        },
+        {
+          id: 'classic-gilberto-freyre',
+          title: 'Casa-Grande & Senzala: formação da família brasileira sob o regime da economia patriarcal',
+          subtitle: '',
+          authors: ['Gilberto Freyre'],
+          city: 'São Paulo',
+          publisher: 'Global',
+          year: '2003',
+          source: 'Clássico de História',
+        },
+        {
+          id: 'classic-sergio-buarque',
+          title: 'Raízes do Brasil',
+          subtitle: '',
+          authors: ['Sérgio Buarque de Holanda'],
+          city: 'São Paulo',
+          publisher: 'Companhia das Letras',
+          year: '1995',
+          source: 'Clássico de História',
+        },
+        {
+          id: 'classic-carlo-ginzburg',
+          title: 'O Queijo e os Vermes: o cotidiano e as ideias de um moleiro perseguido pela Inquisição',
+          subtitle: '',
+          authors: ['Carlo Ginzburg'],
+          city: 'São Paulo',
+          publisher: 'Companhia das Letras',
+          year: '2006',
+          source: 'Clássico de História',
+        },
+        {
+          id: 'classic-eric-hobsbawm',
+          title: 'A Era dos Extremos: o breve século XX (1914-1991)',
+          subtitle: '',
+          authors: ['Eric Hobsbawm'],
+          city: 'São Paulo',
+          publisher: 'Companhia das Letras',
+          year: '1995',
+          source: 'Clássico de História',
+        },
+      ];
+
+      function extractYear(value) {
+        if (!value) return '';
+        if (Array.isArray(value)) {
+          for (const item of value) {
+            const found = extractYear(item);
+            if (found) return found;
+          }
+          return '';
+        }
+        const match = String(value).match(/\b(1[0-9]{3}|20[0-9]{2})\b/);
+        return match ? match[1] : '';
+      }
+
+      function normalizeCity(place) {
+        if (!place) return '';
+        const raw = Array.isArray(place) ? place[0] : place;
+        if (!raw) return '';
+        return String(raw).split(',')[0].replace(/[[\]]/g, '').trim();
+      }
+
+      function isLikelyIsbn(query) {
+        const digits = query.replace(/[^0-9Xx]/g, '');
+        return digits.length === 10 || digits.length === 13;
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = 9000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function queryOpenLibrary(query) {
+        const trimmed = query.trim();
+        const cleanIsbn = trimmed.replace(/[^0-9Xx]/g, '');
+        const param = isLikelyIsbn(trimmed)
+          ? `isbn=${encodeURIComponent(cleanIsbn)}`
+          : `q=${encodeURIComponent(trimmed)}`;
+
+        const url = `https://openlibrary.org/search.json?${param}&limit=6&fields=key,title,subtitle,author_name,publisher,publish_place,first_publish_year,publish_year,isbn`;
+        const data = await fetchWithTimeout(url);
+        const docs = Array.isArray(data?.docs) ? data.docs : [];
+
+        return docs
+          .filter((doc) => doc?.title)
+          .map((doc, idx) => ({
+            id: doc.key ? `ol-${doc.key.replace(/\//g, '-')}` : `ol-${Date.now()}-${idx}`,
+            title: String(doc.title).trim(),
+            subtitle: doc.subtitle ? String(doc.subtitle).trim() : '',
+            authors: Array.isArray(doc.author_name) && doc.author_name.length > 0 ? doc.author_name : [],
+            city: normalizeCity(doc.publish_place),
+            publisher: Array.isArray(doc.publisher) && doc.publisher[0] ? String(doc.publisher[0]).trim() : '',
+            year: extractYear(doc.first_publish_year) || extractYear(doc.publish_year) || '',
+            source: 'Open Library',
+          }));
+      }
+
+      async function queryGoogleBooks(query) {
+        const trimmed = query.trim();
+        const cleanIsbn = trimmed.replace(/[^0-9Xx]/g, '');
+        const qParam = isLikelyIsbn(trimmed) ? `isbn:${cleanIsbn}` : trimmed;
+        const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qParam)}&maxResults=6`;
+        const data = await fetchWithTimeout(url);
+        const items = Array.isArray(data?.items) ? data.items : [];
+
+        return items
+          .filter((item) => item?.volumeInfo?.title)
+          .map((item, idx) => {
+            const info = item.volumeInfo;
+            return {
+              id: item.id ? `gb-${item.id}` : `gb-${Date.now()}-${idx}`,
+              title: String(info.title).trim(),
+              subtitle: info.subtitle ? String(info.subtitle).trim() : '',
+              authors: Array.isArray(info.authors) ? info.authors : [],
+              city: '',
+              publisher: info.publisher ? String(info.publisher).trim() : '',
+              year: extractYear(info.publishedDate) || '',
+              source: 'Google Books',
+            };
+          });
+      }
+
+      async function searchBooks(query) {
+        const trimmed = String(query || '').trim();
+        if (!trimmed) {
+          throw new Error('Digite o nome de um livro, autor ou ISBN para buscar.');
+        }
+
+        let openLibraryFailed = false;
+        try {
+          const olResults = await queryOpenLibrary(trimmed);
+          if (olResults.length > 0) return olResults;
+        } catch {
+          openLibraryFailed = true;
+        }
+
+        try {
+          const gbResults = await queryGoogleBooks(trimmed);
+          if (gbResults.length > 0) return gbResults;
+        } catch {
+          if (openLibraryFailed) {
+            throw new Error(
+              'Não foi possível conectar às bibliotecas online agora. Verifique sua internet ou teste com um livro clássico.'
+            );
+          }
+        }
+
+        throw new Error(
+          'Nenhum livro encontrado com esse termo. Tente buscar só pelo título, sobrenome do autor ou ISBN.'
+        );
+      }
+
+      /* ===========================
+       * CLIPBOARD HELPER
+       * =========================== */
+      async function copyText(plain, htmlStr = null) {
+        if (htmlStr && typeof window !== 'undefined' && window.ClipboardItem && navigator.clipboard?.write) {
+          try {
+            const item = new window.ClipboardItem({
+              'text/plain': new Blob([plain], { type: 'text/plain' }),
+              'text/html': new Blob([htmlStr], { type: 'text/html' }),
+            });
+            await navigator.clipboard.write([item]);
+            return true;
+          } catch {
+            // Fallback below
+          }
+        }
+
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(plain);
+            return true;
+          } catch {
+            // Fallback below
+          }
+        }
+
+        const textarea = document.createElement('textarea');
+        textarea.value = plain;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } finally {
+          document.body.removeChild(textarea);
+        }
+        return copied;
+      }
+
+      /* ===========================
+       * LILY BOTANICAL SVGs
+       * =========================== */
+      function LilyIcon({ className = 'w-8 h-8' }) {
+        return html`
+          <svg
+            viewBox="0 0 48 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className=${className}
+            aria-hidden="true"
+          >
+            <path
+              d="M24 6.5C20.2 13.4 18.8 20.5 24 27.5C29.2 20.5 27.8 13.4 24 6.5Z"
+              fill="#FDF6F7"
+              stroke="#D48C94"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M24 27.5C15.8 25.4 10.6 19.6 8.2 13.2C14.8 13.8 20.4 18.8 24 27.5Z"
+              fill="#FFFFFF"
+              stroke="#D48C94"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M24 27.5C32.2 25.4 37.4 19.6 39.8 13.2C33.2 13.8 27.6 18.8 24 27.5Z"
+              fill="#FFFFFF"
+              stroke="#D48C94"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M24 27.5C18.5 29.8 13.6 28.4 10.8 24.4C15.5 24.1 20.2 25.2 24 27.5Z"
+              fill="#FDF6F7"
+              stroke="#D48C94"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M24 27.5C29.5 29.8 34.4 28.4 37.2 24.4C32.5 24.1 27.8 25.2 24 27.5Z"
+              fill="#FDF6F7"
+              stroke="#D48C94"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <path d="M24 27.5V41.5" stroke="#3A5A40" strokeWidth="1.8" strokeLinecap="round" />
+            <path
+              d="M24 37.5C20 35.8 16.5 36.2 14.2 38.4C17.4 39.4 21 39.2 24 37.5Z"
+              fill="#DCE5DF"
+              stroke="#3A5A40"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M24 34.5C28 32.8 31.5 33.2 33.8 35.4C30.6 36.4 27 36.2 24 34.5Z"
+              fill="#DCE5DF"
+              stroke="#3A5A40"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <path d="M24 26V17.5" stroke="#D9A05B" strokeWidth="1.3" strokeLinecap="round" />
+            <path d="M24 26L20.2 19.5" stroke="#D9A05B" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M24 26L27.8 19.5" stroke="#D9A05B" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="24" cy="16.8" r="1.35" fill="#D9A05B" />
+            <circle cx="19.8" cy="19" r="1.2" fill="#D9A05B" />
+            <circle cx="28.2" cy="19" r="1.2" fill="#D9A05B" />
+          </svg>
+        `;
+      }
+
+      function LilyWatermark() {
+        return html`
+          <div
+            className="pointer-events-none fixed inset-0 overflow-hidden select-none z-0"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 220 220"
+              fill="none"
+              className="absolute -top-10 -right-12 w-72 h-72 opacity-[0.075]"
+            >
+              <path
+                d="M115 24C98 58 94 94 115 128C136 94 132 58 115 24Z"
+                stroke="#D48C94"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M115 128C78 116 54 90 44 60C74 64 100 88 115 128Z"
+                stroke="#D48C94"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M115 128C152 116 176 90 186 60C156 64 130 88 115 128Z"
+                stroke="#D48C94"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M115 128C114 162 116 188 122 212"
+                stroke="#3A5A40"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M116 164C92 152 72 154 58 168C78 176 98 176 116 164Z"
+                stroke="#3A5A40"
+                strokeWidth="2.2"
+              />
+              <circle cx="115" cy="76" r="4" fill="#D9A05B" />
+              <circle cx="96" cy="88" r="3.5" fill="#D9A05B" />
+              <circle cx="134" cy="88" r="3.5" fill="#D9A05B" />
+            </svg>
+
+            <svg
+              viewBox="0 0 200 200"
+              fill="none"
+              className="absolute bottom-16 -left-12 w-64 h-64 opacity-[0.06]"
+            >
+              <path
+                d="M95 170C80 132 82 96 108 66C122 102 116 138 95 170Z"
+                stroke="#3A5A40"
+                strokeWidth="2.4"
+              />
+              <path
+                d="M95 170C56 154 34 128 24 96C58 102 82 126 95 170Z"
+                stroke="#D48C94"
+                strokeWidth="2.4"
+              />
+              <path
+                d="M135 54C144 44 158 42 168 48C160 60 148 64 135 54Z"
+                stroke="#D48C94"
+                strokeWidth="2"
+              />
+              <path
+                d="M52 52C44 40 48 26 58 20C66 32 64 46 52 52Z"
+                stroke="#D9A05B"
+                strokeWidth="2"
+              />
+            </svg>
+          </div>
+        `;
+      }
+
+      /* ===========================
+       * HEADER, NAV & TOAST
+       * =========================== */
+      function Header() {
+        return html`
+          <header className="pt-6 pb-4 px-5 text-center relative z-10">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white border border-[#DCE5DF] shadow-botanical mb-3">
+              <${LilyIcon} className="w-9 h-9" />
+            </div>
+            <div className="flex items-center justify-center gap-2">
+              <h1 className="font-serif text-[1.75rem] font-semibold tracking-tight text-[#2B302C] leading-tight">
+                Salva Jiseli
+              </h1>
+            </div>
+            <p className="mt-1.5 text-sm text-[#4A6B53] font-medium">
+              Seu assistente de História para dias de preguiça ✨
+            </p>
+          </header>
+        `;
+      }
+
+      const NAV_TABS = [
+        { id: 'search', label: 'Busca Rápida', Icon: Search },
+        { id: 'quote', label: 'Citação Direta', Icon: Quote },
+        { id: 'saved', label: 'Meus Salvos', Icon: BookMarked },
+      ];
+
+      function BottomNav({ activeTab, onChangeTab, savedCount }) {
+        return html`
+          <nav
+            aria-label="Navegação principal"
+            className="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none"
+          >
+            <div className="w-full max-w-[480px] pointer-events-auto bg-white/95 backdrop-blur-md border-t border-[#DCE5DF] px-3 pt-2 bottom-nav-safe shadow-[0_-6px_24px_-6px_rgba(58,90,64,0.08)]">
+              <div className="grid grid-cols-3 gap-1.5">
+                ${NAV_TABS.map(({ id, label, Icon }) => {
+                  const isActive = activeTab === id;
+                  return html`
+                    <button
+                      key=${id}
+                      type="button"
+                      onClick=${() => onChangeTab(id)}
+                      className=${`relative flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-2xl transition-all duration-200 active:scale-[0.97] ${
+                        isActive
+                          ? 'bg-[#3A5A40]/10 text-[#3A5A40] font-semibold'
+                          : 'text-[#5C665E] hover:bg-[#FAF8F5] hover:text-[#2B302C] font-medium'
+                      }`}
+                    >
+                      <div className="relative">
+                        <${Icon}
+                          className=${`w-5 h-5 transition-transform duration-200 ${
+                            isActive ? 'scale-105 text-[#3A5A40]' : ''
+                          }`}
+                          strokeWidth=${isActive ? 2.25 : 1.9}
+                        />
+                        ${id === 'saved' && savedCount > 0
+                          ? html`
+                              <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D48C94] text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                                ${savedCount > 99 ? '99+' : savedCount}
+                              </span>
+                            `
+                          : null}
+                      </div>
+                      <span className="text-[11px] leading-none tracking-tight">${label}</span>
+                    </button>
+                  `;
+                })}
+              </div>
+            </div>
+          </nav>
+        `;
+      }
+
+      function Toast({ message, visible }) {
+        if (!visible || !message) return null;
+        return html`
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-24 left-0 right-0 z-40 flex justify-center px-4 pointer-events-none"
+          >
+            <div className="animate-fade-up inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#3A5A40] text-white text-sm font-medium shadow-lg border border-white/15">
+              <${Sparkles} className="w-4 h-4 text-[#D9A05B] shrink-0" />
+              <span>${message}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ===========================
+       * ABA 1: BUSCA RÁPIDA
+       * =========================== */
+      function QuickSearchTab({ savedBooks, onSaveBook, onNotify }) {
+        const [query, setQuery] = useState('');
+        const [results, setResults] = useState([]);
+        const [activeBook, setActiveBook] = useState(null);
+        const [classicIndex, setClassicIndex] = useState(0);
+        const [isLoading, setIsLoading] = useState(false);
+        const [errorMsg, setErrorMsg] = useState('');
+        const [phraseIndex, setPhraseIndex] = useState(0);
+        const [isEditing, setIsEditing] = useState(false);
+        const [copiedKey, setCopiedKey] = useState('');
+
+        const abntData = useMemo(() => (activeBook ? formatABNTReference(activeBook) : null), [activeBook]);
+        const indirectPhrases = useMemo(
+          () => (activeBook ? buildIndirectCitations(activeBook) : []),
+          [activeBook]
+        );
+        const currentIndirect = indirectPhrases[phraseIndex % Math.max(indirectPhrases.length, 1)] || '';
+
+        const isAlreadySaved = useMemo(
+          () => (activeBook ? savedBooks.some((b) => b.id === activeBook.id) : false),
+          [savedBooks, activeBook]
+        );
+
+        const handleSearch = async (e) => {
+          e?.preventDefault();
+          setErrorMsg('');
+          setIsEditing(false);
+          setIsLoading(true);
+          try {
+            const found = await searchBooks(query);
+            setResults(found);
+            setActiveBook(found[0]);
+            setPhraseIndex(0);
+          } catch (err) {
+            setResults([]);
+            setActiveBook(null);
+            setErrorMsg(err?.message || 'Ops! Algo deu errado na busca. Tente novamente.');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const handleClassicBook = () => {
+          const book = CLASSIC_HISTORY_BOOKS[classicIndex % CLASSIC_HISTORY_BOOKS.length];
+          setClassicIndex((prev) => prev + 1);
+          setQuery(book.title.split(':')[0]);
+          setErrorMsg('');
+          setIsEditing(false);
+          setResults([book]);
+          setActiveBook({ ...book });
+          setPhraseIndex(0);
+        };
+
+        const handleCopy = async (key, plain, htmlStr = null) => {
+          const ok = await copyText(plain, htmlStr);
+          if (ok) {
+            setCopiedKey(key);
+            setTimeout(() => setCopiedKey(''), 1800);
+            onNotify('Prontinho, Jiseli! Copiado ✨');
+          } else {
+            onNotify('Não foi possível copiar automaticamente. Selecione o texto.');
+          }
+        };
+
+        const handleFieldChange = (field, value) => {
+          setActiveBook((prev) => {
+            if (!prev) return prev;
+            if (field === 'authors') {
+              return {
+                ...prev,
+                authors: value
+                  .split(';')
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+              };
+            }
+            return { ...prev, [field]: value };
+          });
+        };
+
+        const selectResult = (book) => {
+          setActiveBook({ ...book });
+          setIsEditing(false);
+          setPhraseIndex(0);
+        };
+
+        return html`
+          <div className="space-y-4 animate-fade-up">
+            <section className="bg-white border border-[#DCE5DF] rounded-3xl p-4 sm:p-5 shadow-botanical">
+              <form onSubmit=${handleSearch} className="space-y-3">
+                <div className="relative">
+                  <${Search} className="w-5 h-5 text-[#4A6B53] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value=${query}
+                    onChange=${(e) => setQuery(e.target.value)}
+                    placeholder="Digite o nome do livro, autor ou cole o ISBN..."
+                    aria-label="Digite o nome do livro, autor ou cole o ISBN"
+                    className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] text-sm text-[#2B302C] placeholder:text-[#6E7870] focus:outline-none focus:ring-2 focus:ring-[#3A5A40]/25 focus:border-[#3A5A40] transition-all"
+                  />
+                  ${query
+                    ? html`
+                        <button
+                          type="button"
+                          onClick=${() => setQuery('')}
+                          aria-label="Limpar busca"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-[#6E7870] hover:text-[#2B302C] hover:bg-[#DCE5DF]/50 transition-colors"
+                        >
+                          <${X} className="w-4 h-4" />
+                        </button>
+                      `
+                    : null}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <button
+                    type="submit"
+                    disabled=${isLoading}
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#3A5A40] hover:bg-[#314D36] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-70"
+                  >
+                    ${isLoading
+                      ? html`
+                          <${Loader2} className="w-4 h-4 animate-spin" />
+                          <span>Buscando na biblioteca...</span>
+                        `
+                      : html`
+                          <${Sparkles} className="w-4 h-4 text-[#D9A05B]" />
+                          <span>Gerar Referência</span>
+                        `}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick=${handleClassicBook}
+                    className="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#FBF7EE] hover:bg-[#F6EEDB] border border-[#D9A05B]/45 text-[#2B302C] font-semibold text-sm active:scale-[0.99] transition-all"
+                  >
+                    <${BookOpen} className="w-4 h-4 text-[#D9A05B]" />
+                    <span>Testar com Livro Clássico</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            ${errorMsg
+              ? html`
+                  <div
+                    role="alert"
+                    className="animate-fade-up bg-[#FDF6F7] border border-[#D48C94]/50 rounded-2xl p-4 flex items-start gap-3 text-sm text-[#2B302C]"
+                  >
+                    <${AlertCircle} className="w-5 h-5 text-[#D48C94] shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">Poxa, não achei de primeira</p>
+                      <p className="text-[#5C665E] leading-relaxed">${errorMsg}</p>
+                    </div>
+                  </div>
+                `
+              : null}
+
+            ${results.length > 1
+              ? html`
+                  <div className="space-y-1.5 px-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#4A6B53]">
+                      Edições encontradas (${results.length}) — toque para trocar:
+                    </p>
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      ${results.map((item) => {
+                        const selected = activeBook?.id === item.id;
+                        return html`
+                          <button
+                            key=${item.id}
+                            type="button"
+                            onClick=${() => selectResult(item)}
+                            className=${`shrink-0 max-w-[220px] text-left px-3.5 py-2 rounded-2xl border text-xs transition-all ${
+                              selected
+                                ? 'bg-[#3A5A40] text-white border-[#3A5A40] shadow-sm'
+                                : 'bg-white text-[#2B302C] border-[#DCE5DF] hover:border-[#4A6B53]'
+                            }`}
+                          >
+                            <p className="font-semibold truncate">${item.title}</p>
+                            <p
+                              className=${`truncate text-[11px] ${
+                                selected ? 'text-white/80' : 'text-[#5C665E]'
+                              }`}
+                            >
+                              ${item.authors?.[0] || 'Autor desconhecido'} • ${item.year || 's.d.'}
+                            </p>
+                          </button>
+                        `;
+                      })}
+                    </div>
+                  </div>
+                `
+              : null}
+
+            ${activeBook && abntData
+              ? html`
+                  <section className="animate-fade-up bg-white border border-[#DCE5DF] rounded-3xl p-5 shadow-botanical space-y-5">
+                    <div className="flex items-start justify-between gap-3 border-b border-[#DCE5DF]/70 pb-3.5">
+                      <div className="space-y-1 min-w-0">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FDF6F7] text-[#B86973] border border-[#D48C94]/35">
+                          <${Flower2} className="w-3 h-3 text-[#D48C94]" />
+                          ${activeBook.source || 'Referência Gerada'}
+                        </span>
+                        <h2 className="font-serif text-base font-semibold text-[#2B302C] leading-snug">
+                          ${activeBook.title}
+                        </h2>
+                        <p className="text-xs text-[#5C665E]">
+                          ${activeBook.authors?.length
+                            ? activeBook.authors.join(', ')
+                            : 'Autor não informado'}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick=${() => setIsEditing((v) => !v)}
+                        className=${`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                          isEditing
+                            ? 'bg-[#3A5A40]/10 border-[#3A5A40]/30 text-[#3A5A40]'
+                            : 'bg-[#FAF8F5] border-[#DCE5DF] text-[#4A6B53] hover:bg-[#DCE5DF]/40'
+                        }`}
+                      >
+                        <${SlidersHorizontal} className="w-3.5 h-3.5" />
+                        <span>${isEditing ? 'Fechar' : 'Ajustar'}</span>
+                      </button>
+                    </div>
+
+                    ${isEditing
+                      ? html`
+                          <div className="bg-[#FAF8F5] border border-[#DCE5DF] rounded-2xl p-3.5 space-y-2.5 animate-fade-up">
+                            <p className="text-xs font-medium text-[#4A6B53]">
+                              Faltou cidade ou editora na API? Ajuste aqui rapidinho (ou deixe como [S.l.] / [s.n.]):
+                            </p>
+                            <div className="grid grid-cols-1 gap-2">
+                              <input
+                                type="text"
+                                value=${activeBook.authors?.join('; ') || ''}
+                                onChange=${(e) => handleFieldChange('authors', e.target.value)}
+                                placeholder="Autor(es) separados por ;"
+                                className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE5DF] text-xs focus:outline-none focus:border-[#3A5A40]"
+                              />
+                              <input
+                                type="text"
+                                value=${activeBook.title || ''}
+                                onChange=${(e) => handleFieldChange('title', e.target.value)}
+                                placeholder="Título do livro"
+                                className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE5DF] text-xs focus:outline-none focus:border-[#3A5A40]"
+                              />
+                              <div className="grid grid-cols-3 gap-2">
+                                <input
+                                  type="text"
+                                  value=${activeBook.city || ''}
+                                  onChange=${(e) => handleFieldChange('city', e.target.value)}
+                                  placeholder="Local [S.l.]"
+                                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE5DF] text-xs focus:outline-none focus:border-[#3A5A40]"
+                                />
+                                <input
+                                  type="text"
+                                  value=${activeBook.publisher || ''}
+                                  onChange=${(e) => handleFieldChange('publisher', e.target.value)}
+                                  placeholder="Editora [s.n.]"
+                                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE5DF] text-xs focus:outline-none focus:border-[#3A5A40]"
+                                />
+                                <input
+                                  type="text"
+                                  value=${activeBook.year || ''}
+                                  onChange=${(e) => handleFieldChange('year', e.target.value)}
+                                  placeholder="Ano"
+                                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE5DF] text-xs focus:outline-none focus:border-[#3A5A40]"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        `
+                      : null}
+
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#3A5A40]">
+                          1. Referência ABNT (NBR 6023)
+                        </span>
+                        ${abntData.parts.city === '[S.l.]' || abntData.parts.publisher === '[s.n.]'
+                          ? html`
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#FBF7EE] text-[#9B6B2B] border border-[#D9A05B]/35">
+                                Regra ABNT aplicada
+                              </span>
+                            `
+                          : null}
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] font-serif text-[15px] leading-relaxed text-[#2B302C] break-words">
+                        ${abntData.parts.authorSegment}
+                        <strong className="font-bold">${abntData.parts.mainTitle}</strong>
+                        ${abntData.parts.subtitle ? `: ${abntData.parts.subtitle}` : ''}
+                        ${abntData.parts.titlePunctuation} ${abntData.parts.publicationSegment}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick=${() => handleCopy('abnt', abntData.plain, abntData.html)}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#3A5A40] hover:bg-[#314D36] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all"
+                      >
+                        ${copiedKey === 'abnt'
+                          ? html`
+                              <${Check} className="w-4 h-4 text-[#D9A05B]" />
+                              <span>Copiado!</span>
+                            `
+                          : html`
+                              <${Copy} className="w-4 h-4" />
+                              <span>Copiar ABNT</span>
+                            `}
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5 pt-1 border-t border-[#DCE5DF]/70">
+                      <div className="flex items-center justify-between gap-2 pt-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#3A5A40]">
+                          2. Citação Indireta Pronta
+                        </span>
+                        <button
+                          type="button"
+                          onClick=${() => setPhraseIndex((prev) => prev + 1)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#4A6B53] hover:text-[#3A5A40] px-2 py-1 rounded-xl hover:bg-[#FAF8F5] transition-colors"
+                        >
+                          <${RefreshCw} className="w-3.5 h-3.5" />
+                          <span>Trocar frase</span>
+                        </button>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] font-serif italic text-[15px] leading-relaxed text-[#2B302C]">
+                        ${currentIndirect}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick=${() => handleCopy('indirect', currentIndirect)}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#4A6B53] hover:bg-[#3A5A40] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all"
+                      >
+                        ${copiedKey === 'indirect'
+                          ? html`
+                              <${Check} className="w-4 h-4 text-[#D9A05B]" />
+                              <span>Copiado!</span>
+                            `
+                          : html`
+                              <${Copy} className="w-4 h-4" />
+                              <span>Copiar Citação</span>
+                            `}
+                      </button>
+                    </div>
+
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick=${() => onSaveBook(activeBook)}
+                        className=${`w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl font-semibold text-sm border active:scale-[0.99] transition-all ${
+                          isAlreadySaved
+                            ? 'bg-[#FDF6F7] border-[#D48C94] text-[#9E525C]'
+                            : 'bg-white hover:bg-[#FDF6F7] border-[#D48C94]/70 text-[#2B302C]'
+                        }`}
+                      >
+                        <${Heart}
+                          className=${`w-4 h-4 text-[#D48C94] ${
+                            isAlreadySaved ? 'fill-[#D48C94]' : ''
+                          }`}
+                        />
+                        <span>
+                          ${isAlreadySaved ? 'Salvo no Meu Trabalho ✨' : 'Salvar no Meu Trabalho'}
+                        </span>
+                      </button>
+                    </div>
+                  </section>
+                `
+              : null}
+
+            ${!activeBook && !errorMsg && !isLoading
+              ? html`
+                  <div className="text-center px-6 py-6 text-xs text-[#5C665E] leading-relaxed">
+                    <p>
+                      Dica de ouro: se estiver com pressa, clique em${' '}
+                      <span className="font-semibold text-[#3A5A40]">Testar com Livro Clássico</span> para
+                      ver a mágica acontecer em 1 segundo.
+                    </p>
+                  </div>
+                `
+              : null}
+          </div>
+        `;
+      }
+
+      /* ===========================
+       * ABA 2: CITAÇÃO DIRETA
+       * =========================== */
+      function DirectQuoteTab({ savedBooks, selectedBookId, onSelectBookId, onNotify }) {
+        const [authorUpper, setAuthorUpper] = useState('BLOCH');
+        const [year, setYear] = useState('2001');
+        const [page, setPage] = useState('');
+        const [excerpt, setExcerpt] = useState('');
+        const [copiedType, setCopiedType] = useState('');
+
+        useEffect(() => {
+          if (!selectedBookId) return;
+          const found = savedBooks.find((b) => b.id === selectedBookId);
+          if (found) {
+            const info = formatAuthorsABNT(found.authors);
+            setAuthorUpper(info.citationSurnameUpper || 'AUTOR');
+            setYear(found.year || 's.d.');
+          }
+        }, [selectedBookId, savedBooks]);
+
+        const handleBookSelect = (e) => {
+          const id = e.target.value;
+          onSelectBookId(id);
+          if (!id) return;
+          const found = savedBooks.find((b) => b.id === id);
+          if (found) {
+            const info = formatAuthorsABNT(found.authors);
+            setAuthorUpper(info.citationSurnameUpper || 'AUTOR');
+            setYear(found.year || 's.d.');
+          }
+        };
+
+        const formatted = useMemo(
+          () => formatDirectCitations({ excerpt, authorUpper, year, page }),
+          [excerpt, authorUpper, year, page]
+        );
+
+        const handleCopy = async (type, plain, htmlStr = null) => {
+          if (!plain) return;
+          const ok = await copyText(plain, htmlStr);
+          if (ok) {
+            setCopiedType(type);
+            setTimeout(() => setCopiedType(''), 1800);
+            onNotify('Prontinho, Jiseli! Copiado ✨');
+          }
+        };
+
+        const sampleExcerpt =
+          'A história é a ciência dos homens no tempo, onde cada documento ganha vida quando sabemos interrogá-lo.';
+        const previewShort =
+          formatted.shortPlain ||
+          `"${sampleExcerpt}" (${authorUpper || 'BLOCH'}, ${year || '2001'}, p. ${page || '54'}).`;
+        const previewLong =
+          formatted.longPlain ||
+          `${sampleExcerpt} O passado não muda, mas o nosso olhar sobre as fontes e os vestígios deixados pelas sociedades humanas transforma continuamente a compreensão histórica. (${
+            authorUpper || 'BLOCH'
+          }, ${year || '2001'}, p. ${page || '54'})`;
+
+        const hasText = Boolean(formatted.cleaned);
+
+        return html`
+          <div className="space-y-4 animate-fade-up">
+            <section className="bg-white border border-[#DCE5DF] rounded-3xl p-4 sm:p-5 shadow-botanical space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <${Sparkles} className="w-4 h-4 text-[#D9A05B]" />
+                  <h2 className="font-serif text-base font-semibold text-[#2B302C]">
+                    Modo Preguiça: Citação Direta
+                  </h2>
+                </div>
+                ${excerpt
+                  ? html`
+                      <button
+                        type="button"
+                        onClick=${() => setExcerpt('')}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#5C665E] hover:text-[#2B302C] px-2 py-1 rounded-xl hover:bg-[#FAF8F5]"
+                      >
+                        <${Eraser} className="w-3.5 h-3.5" />
+                        <span>Limpar</span>
+                      </button>
+                    `
+                  : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-[#4A6B53]">
+                  Escolher um livro salvo (preenche Autor e Ano sozinho)
+                </label>
+                <div className="relative">
+                  <${BookOpen} className="w-4 h-4 text-[#4A6B53] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    value=${selectedBookId}
+                    onChange=${handleBookSelect}
+                    className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] text-sm text-[#2B302C] focus:outline-none focus:ring-2 focus:ring-[#3A5A40]/25 focus:border-[#3A5A40]"
+                  >
+                    <option value="">
+                      ${savedBooks.length > 0
+                        ? 'Selecione um livro do Meu Trabalho...'
+                        : 'Nenhum livro salvo ainda (preencha abaixo se quiser)'}
+                    </option>
+                    ${savedBooks.map((book) => {
+                      const info = formatAuthorsABNT(book.authors);
+                      return html`
+                        <option key=${book.id} value=${book.id}>
+                          ${info.citationSurnameTitle} (${book.year || 's.d.'}) — ${book.title}
+                        </option>
+                      `;
+                    })}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-12 gap-2.5">
+                <div className="col-span-6">
+                  <label className="block text-[11px] font-semibold text-[#5C665E] mb-1">
+                    Sobrenome (ABNT)
+                  </label>
+                  <input
+                    type="text"
+                    value=${authorUpper}
+                    onChange=${(e) => setAuthorUpper(e.target.value)}
+                    placeholder="BLOCH"
+                    className="w-full px-3 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] text-sm uppercase font-medium text-[#2B302C] focus:outline-none focus:border-[#3A5A40]"
+                  />
+                </div>
+                <div className="col-span-3">
+                  <label className="block text-[11px] font-semibold text-[#5C665E] mb-1">Ano</label>
+                  <input
+                    type="text"
+                    value=${year}
+                    onChange=${(e) => setYear(e.target.value)}
+                    placeholder="2001"
+                    className="w-full px-3 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] text-sm text-[#2B302C] focus:outline-none focus:border-[#3A5A40]"
+                  />
+                </div>
+                <div className="col-span-3">
+                  <label className="block text-[11px] font-semibold text-[#5C665E] mb-1">Página</label>
+                  <input
+                    type="text"
+                    value=${page}
+                    onChange=${(e) => setPage(e.target.value)}
+                    placeholder="Número da página"
+                    aria-label="Número da página"
+                    className="w-full px-3 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] text-sm text-[#2B302C] placeholder:text-[#6E7870]/70 focus:outline-none focus:border-[#3A5A40]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#4A6B53]">Trecho original</label>
+                  ${hasText
+                    ? html`
+                        <span className="text-[11px] text-[#5C665E]">
+                          ${formatted.cleaned.length} caracteres • quebras de PDF limpas
+                        </span>
+                      `
+                    : null}
+                </div>
+                <textarea
+                  rows="4"
+                  value=${excerpt}
+                  onChange=${(e) => setExcerpt(e.target.value)}
+                  placeholder="Cole aqui o trecho do livro ou PDF"
+                  aria-label="Cole aqui o trecho do livro ou PDF"
+                  className="w-full p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] text-sm leading-relaxed text-[#2B302C] placeholder:text-[#6E7870] focus:outline-none focus:ring-2 focus:ring-[#3A5A40]/25 focus:border-[#3A5A40] resize-y"
+                />
+              </div>
+            </section>
+
+            <section className="bg-white border border-[#DCE5DF] rounded-3xl p-4 sm:p-5 shadow-botanical space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#3A5A40]">
+                    Citação Curta (até 3 linhas)
+                  </h3>
+                  <p className="text-[11px] text-[#5C665E]">Vai entre aspas, direto no seu parágrafo</p>
+                </div>
+                ${hasText && !formatted.isLongRecommended
+                  ? html`
+                      <span className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FBF7EE] text-[#9B6B2B] border border-[#D9A05B]/45">
+                        Recomendada ✨
+                      </span>
+                    `
+                  : null}
+              </div>
+
+              <div
+                className=${`p-4 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF] font-serif text-[15px] leading-relaxed ${
+                  hasText ? 'text-[#2B302C]' : 'text-[#6E7870] italic'
+                }`}
+              >
+                ${previewShort}
+              </div>
+
+              <button
+                type="button"
+                disabled=${!hasText}
+                onClick=${() => handleCopy('short', formatted.shortPlain)}
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#3A5A40] hover:bg-[#314D36] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-45 disabled:pointer-events-none"
+              >
+                ${copiedType === 'short'
+                  ? html`
+                      <${Check} className="w-4 h-4 text-[#D9A05B]" />
+                      <span>Copiado!</span>
+                    `
+                  : html`
+                      <${Copy} className="w-4 h-4" />
+                      <span>Copiar Formatado</span>
+                    `}
+              </button>
+            </section>
+
+            <section className="bg-white border border-[#DCE5DF] rounded-3xl p-4 sm:p-5 shadow-botanical space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#3A5A40]">
+                    Citação Longa (mais de 3 linhas)
+                  </h3>
+                  <p className="text-[11px] text-[#5C665E]">
+                    Recuo de 4cm, sem aspas, fonte menor e espaçamento simples
+                  </p>
+                </div>
+                ${hasText && formatted.isLongRecommended
+                  ? html`
+                      <span className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FBF7EE] text-[#9B6B2B] border border-[#D9A05B]/45">
+                        Recomendada ✨
+                      </span>
+                    `
+                  : null}
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DCE5DF]">
+                <div className="pl-8 sm:pl-14 border-l-2 border-[#D48C94]/50">
+                  <p
+                    className=${`font-serif text-[12px] leading-[1.35] text-justify ${
+                      hasText ? 'text-[#2B302C]' : 'text-[#6E7870] italic'
+                    }`}
+                  >
+                    ${previewLong}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled=${!hasText}
+                onClick=${() => handleCopy('long', formatted.longPlain, formatted.longHtml)}
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#4A6B53] hover:bg-[#3A5A40] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-45 disabled:pointer-events-none"
+              >
+                ${copiedType === 'long'
+                  ? html`
+                      <${Check} className="w-4 h-4 text-[#D9A05B]" />
+                      <span>Copiado!</span>
+                    `
+                  : html`
+                      <${Copy} className="w-4 h-4" />
+                      <span>Copiar Formatado</span>
+                    `}
+              </button>
+            </section>
+          </div>
+        `;
+      }
+
+      /* ===========================
+       * ABA 3: MEUS SALVOS
+       * =========================== */
+      function SavedBibliographyTab({
+        savedBooks,
+        onRemoveBook,
+        onUseForQuote,
+        onGoToSearch,
+        onNotify,
+      }) {
+        const [copiedAll, setCopiedAll] = useState(false);
+        const [copiedId, setCopiedId] = useState('');
+
+        const sortedItems = useMemo(() => {
+          return sortBooksABNT(savedBooks).map((book) => ({
+            book,
+            abnt: formatABNTReference(book),
+          }));
+        }, [savedBooks]);
+
+        const handleCopyAll = async () => {
+          if (sortedItems.length === 0) return;
+          const plainAll = sortedItems.map((item) => item.abnt.plain).join('\n\n');
+          const htmlAll = sortedItems.map((item) => item.abnt.html).join('');
+          const ok = await copyText(plainAll, htmlAll);
+          if (ok) {
+            setCopiedAll(true);
+            setTimeout(() => setCopiedAll(false), 1800);
+            onNotify('Prontinho, Jiseli! Copiado ✨');
+          }
+        };
+
+        const handleCopyOne = async (id, abnt) => {
+          const ok = await copyText(abnt.plain, abnt.html);
+          if (ok) {
+            setCopiedId(id);
+            setTimeout(() => setCopiedId(''), 1800);
+            onNotify('Prontinho, Jiseli! Copiado ✨');
+          }
+        };
+
+        if (sortedItems.length === 0) {
+          return html`
+            <section className="animate-fade-up bg-white border border-[#DCE5DF] rounded-3xl p-8 text-center shadow-botanical space-y-4">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#FDF6F7] border border-[#D48C94]/40 mx-auto">
+                <${LilyIcon} className="w-10 h-10" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="font-serif text-lg font-semibold text-[#2B302C]">
+                  Sua bibliografia ainda está vazia
+                </h2>
+                <p className="text-sm text-[#5C665E] leading-relaxed max-w-xs mx-auto">
+                  Busque um livro na tela inicial e toque em${' '}
+                  <span className="font-semibold text-[#3A5A40]">Salvar no Meu Trabalho</span> para
+                  montar suas referências em ordem alfabética automática.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick=${onGoToSearch}
+                className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-[#3A5A40] hover:bg-[#314D36] text-white font-semibold text-sm shadow-sm active:scale-[0.99] transition-all"
+              >
+                <${Search} className="w-4 h-4" />
+                <span>Buscar Primeiro Livro</span>
+              </button>
+            </section>
+          `;
+        }
+
+        return html`
+          <div className="space-y-4 animate-fade-up">
+            <section className="bg-white border border-[#DCE5DF] rounded-3xl p-4 sm:p-5 shadow-botanical space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-serif text-base font-semibold text-[#2B302C]">
+                    Bibliografia do Trabalho
+                  </h2>
+                  <p className="text-xs text-[#4A6B53] inline-flex items-center gap-1 mt-0.5">
+                    <${ArrowDownAZ} className="w-3.5 h-3.5 text-[#D48C94]" />
+                    <span>
+                      ${sortedItems.length}${' '}
+                      ${sortedItems.length === 1
+                        ? 'referência ordenada'
+                        : 'referências ordenadas'}{' '}
+                      de A–Z
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick=${handleCopyAll}
+                className="w-full inline-flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-[#3A5A40] hover:bg-[#314D36] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all"
+              >
+                ${copiedAll
+                  ? html`
+                      <${Check} className="w-4 h-4 text-[#D9A05B]" />
+                      <span>Bibliografia Copiada!</span>
+                    `
+                  : html`
+                      <${Copy} className="w-4 h-4" />
+                      <span>Copiar Bibliografia Completa</span>
+                    `}
+              </button>
+            </section>
+
+            <div className="space-y-3">
+              ${sortedItems.map(({ book, abnt }) => html`
+                <article
+                  key=${book.id}
+                  className="bg-white border border-[#DCE5DF] rounded-3xl p-4 shadow-botanical space-y-3"
+                >
+                  <p className="font-serif text-[14.5px] leading-relaxed text-[#2B302C] break-words">
+                    ${abnt.parts.authorSegment}
+                    <strong className="font-bold">${abnt.parts.mainTitle}</strong>
+                    ${abnt.parts.subtitle ? `: ${abnt.parts.subtitle}` : ''}
+                    ${abnt.parts.titlePunctuation} ${abnt.parts.publicationSegment}
+                  </p>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick=${() => handleCopyOne(book.id, abnt)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[#FAF8F5] hover:bg-[#DCE5DF]/50 border border-[#DCE5DF] text-xs font-semibold text-[#3A5A40] transition-colors"
+                    >
+                      ${copiedId === book.id
+                        ? html`
+                            <${Check} className="w-3.5 h-3.5 text-[#D9A05B]" />
+                            <span>Copiado</span>
+                          `
+                        : html`
+                            <${Copy} className="w-3.5 h-3.5" />
+                            <span>Copiar</span>
+                          `}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick=${() => onUseForQuote(book.id)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[#FBF7EE] hover:bg-[#F6EEDB] border border-[#D9A05B]/40 text-xs font-semibold text-[#2B302C] transition-colors"
+                    >
+                      <${Quote} className="w-3.5 h-3.5 text-[#D9A05B]" />
+                      <span>Citar Trecho</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick=${() => onRemoveBook(book.id)}
+                      aria-label=${`Remover ${book.title}`}
+                      className="inline-flex items-center justify-center p-2.5 rounded-2xl bg-[#FDF6F7] hover:bg-[#F9E8EB] border border-[#D48C94]/40 text-[#B86973] transition-colors"
+                    >
+                      <${Trash2} className="w-4 h-4" />
+                    </button>
+                  </div>
+                </article>
+              `)}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ===========================
+       * WELCOME MODAL
+       * =========================== */
+      function WelcomeModal({ visible, onDismiss, canInstall, onInstall }) {
+        if (!visible) return null;
+        return html`
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="welcome-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#2B302C]/35 backdrop-blur-[2px]"
+          >
+            <div className="animate-fade-up bg-white border border-[#DCE5DF] rounded-3xl p-6 max-w-[380px] w-full shadow-xl text-center space-y-4">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#FDF6F7] border border-[#D48C94]/40 mx-auto">
+                <${LilyIcon} className="w-10 h-10" />
+              </div>
+
+              <div className="space-y-2">
+                <h2 id="welcome-modal-title" className="font-serif text-xl font-semibold text-[#2B302C]">
+                  Bem-vinda ao Salva Jiseli
+                </h2>
+                <p className="text-sm text-[#2B302C] leading-relaxed">
+                  Oi, Jiseli! 🌸 Salve este site na tela inicial do seu celular para usar como aplicativo
+                  sempre que precisar fazer referências ou citações sem esforço.
+                </p>
+              </div>
+
+              <div className="bg-[#FAF8F5] border border-[#DCE5DF] rounded-2xl px-3.5 py-2.5 text-[11px] text-[#4A6B53] space-y-1 text-left">
+                <p>
+                  <strong className="text-[#3A5A40]">iPhone (Safari):</strong> toque em${' '}
+                  <em>Compartilhar</em> → <em>Adicionar à Tela de Início</em>.
+                </p>
+                <p>
+                  <strong className="text-[#3A5A40]">Android (Chrome):</strong> toque no menu${' '}
+                  <em>⋮</em> → <em>Instalar app</em> ou <em>Adicionar à tela inicial</em>.
+                </p>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                ${canInstall
+                  ? html`
+                      <button
+                        type="button"
+                        onClick=${onInstall}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-[#FDF6F7] hover:bg-[#F9E8EB] border border-[#D48C94] text-[#9E525C] font-semibold text-sm active:scale-[0.99] transition-all"
+                      >
+                        <${Smartphone} className="w-4 h-4" />
+                        <span>Instalar na Tela Inicial agora</span>
+                      </button>
+                    `
+                  : null}
+
+                <button
+                  type="button"
+                  onClick=${onDismiss}
+                  className="w-full inline-flex items-center justify-center py-3.5 px-5 rounded-2xl bg-[#3A5A40] hover:bg-[#314D36] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all"
+                >
+                  Entendi, vamos lá!
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ===========================
+       * MAIN APP
+       * =========================== */
+      const STORAGE_KEY = 'salva_jiseli_saved_books_v1';
+      const WELCOME_STORAGE_KEY = 'salva_jiseli_welcome_seen_v1';
+
+      function loadSavedBooks() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function shouldShowWelcome() {
+        try {
+          const isStandalone =
+            window.matchMedia?.('(display-mode: standalone)')?.matches ||
+            window.navigator?.standalone === true;
+          if (isStandalone) return false;
+          return window.localStorage.getItem(WELCOME_STORAGE_KEY) !== 'true';
+        } catch {
+          return false;
+        }
+      }
+
+      function App() {
+        const [activeTab, setActiveTab] = useState('search');
+        const [savedBooks, setSavedBooks] = useState(loadSavedBooks);
+        const [selectedQuoteBookId, setSelectedQuoteBookId] = useState('');
+        const [showWelcome, setShowWelcome] = useState(shouldShowWelcome);
+        const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
+        const [toast, setToast] = useState({ visible: false, message: '' });
+        const toastTimerRef = useRef(null);
+
+        useEffect(() => {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedBooks));
+          } catch {
+            // Ignore storage errors
+          }
+        }, [savedBooks]);
+
+        useEffect(() => {
+          const handleBeforeInstall = (event) => {
+            event.preventDefault();
+            setDeferredInstallPrompt(event);
+          };
+          window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+          return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+        }, []);
+
+        const notify = useCallback((message) => {
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+          setToast({ visible: true, message });
+          toastTimerRef.current = setTimeout(() => {
+            setToast({ visible: false, message: '' });
+          }, 2400);
+        }, []);
+
+        const handleDismissWelcome = useCallback(() => {
+          try {
+            window.localStorage.setItem(WELCOME_STORAGE_KEY, 'true');
+          } catch {
+            // Ignore storage errors
+          }
+          setShowWelcome(false);
+        }, []);
+
+        const handleInstallApp = useCallback(async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } finally {
+            setDeferredInstallPrompt(null);
+            handleDismissWelcome();
+          }
+        }, [deferredInstallPrompt, handleDismissWelcome]);
+
+        const handleSaveBook = useCallback(
+          (book) => {
+            if (!book) return;
+            setSavedBooks((prev) => {
+              const exists = prev.some((item) => item.id === book.id);
+              if (exists) {
+                return prev.map((item) => (item.id === book.id ? { ...book } : item));
+              }
+              return [...prev, { ...book }];
+            });
+            notify('Salvo no Meu Trabalho ✨');
+          },
+          [notify]
+        );
+
+        const handleRemoveBook = useCallback(
+          (id) => {
+            setSavedBooks((prev) => prev.filter((item) => item.id !== id));
+            if (selectedQuoteBookId === id) setSelectedQuoteBookId('');
+            notify('Referência removida da lista');
+          },
+          [selectedQuoteBookId, notify]
+        );
+
+        const handleUseForQuote = useCallback((bookId) => {
+          setSelectedQuoteBookId(bookId);
+          setActiveTab('quote');
+        }, []);
+
+        return html`
+          <div className="min-h-dvh bg-[#FAF8F5] text-[#2B302C] relative">
+            <${LilyWatermark} />
+
+            <div className="relative z-10 max-w-[480px] mx-auto min-h-dvh flex flex-col">
+              <${Header} />
+
+              <main className="flex-1 px-4 pb-safe-nav">
+                ${activeTab === 'search'
+                  ? html`
+                      <${QuickSearchTab}
+                        savedBooks=${savedBooks}
+                        onSaveBook=${handleSaveBook}
+                        onNotify=${notify}
+                      />
+                    `
+                  : null}
+                ${activeTab === 'quote'
+                  ? html`
+                      <${DirectQuoteTab}
+                        savedBooks=${savedBooks}
+                        selectedBookId=${selectedQuoteBookId}
+                        onSelectBookId=${setSelectedQuoteBookId}
+                        onNotify=${notify}
+                      />
+                    `
+                  : null}
+                ${activeTab === 'saved'
+                  ? html`
+                      <${SavedBibliographyTab}
+                        savedBooks=${savedBooks}
+                        onRemoveBook=${handleRemoveBook}
+                        onUseForQuote=${handleUseForQuote}
+                        onGoToSearch=${() => setActiveTab('search')}
+                        onNotify=${notify}
+                      />
+                    `
+                  : null}
+              </main>
+            </div>
+
+            <${Toast} message=${toast.message} visible=${toast.visible} />
+
+            <${BottomNav}
+              activeTab=${activeTab}
+              onChangeTab=${setActiveTab}
+              savedCount=${savedBooks.length}
+            />
+
+            <${WelcomeModal}
+              visible=${showWelcome}
+              onDismiss=${handleDismissWelcome}
+              canInstall=${Boolean(deferredInstallPrompt)}
+              onInstall=${handleInstallApp}
+            />
+          </div>
+        `;
+      }
+
+      createRoot(document.getElementById('root')).render(html`<${App} />`);
+    </script>
+  </body>
+</html>
